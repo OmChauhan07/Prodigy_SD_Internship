@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter — Environmental Window</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Full-viewport locked living-room window layers (exact same camera & composition) -->
+    <div class="scene" aria-hidden="true">
+        <img src="assets/clear.jpg" alt="" class="scene-layer layer-clear">
+        <img src="assets/cold.jpg" alt="" class="scene-layer layer-cold">
+        <img src="assets/ice.jpg" alt="" class="scene-layer layer-ice">
+        <img src="assets/heat.jpg" alt="" class="scene-layer layer-heat">
+
+        <div class="scene-tint"></div>
+        <div class="scene-fog"></div>
+        <div class="scene-haze"></div>
+        <canvas id="env-canvas" class="env-canvas"></canvas>
+        <div class="scene-vignette"></div>
+    </div>
+
+    <!-- Subtle SVG displacement filter applied only to the molten heat photo layer -->
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="heat-warp" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence
+                    id="heat-turbulence"
+                    type="fractalNoise"
+                    baseFrequency="0.008 0.032"
+                    numOctaves="2"
+                    seed="3"
+                    result="turb"
+                />
+                <feDisplacementMap
+                    id="heat-displacement"
+                    in="SourceGraphic"
+                    in2="turb"
+                    scale="0"
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                />
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="app-shell">
+        <!-- Top minimal bar -->
+        <header class="top-bar">
+            <div class="brand">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <span>Temperature Converter</span>
+            </div>
+
+            <nav class="preset-nav" aria-label="Temperature presets">
+                <button type="button" class="preset-btn" data-temp-c="-100">−100°C</button>
+                <button type="button" class="preset-btn" data-temp-c="-15">−15°C</button>
+                <button type="button" class="preset-btn" data-temp-c="5">5°C</button>
+                <button type="button" class="preset-btn active" data-temp-c="20">20°C</button>
+                <button type="button" class="preset-btn" data-temp-c="32">32°C</button>
+                <button type="button" class="preset-btn" data-temp-c="48">48°C</button>
+                <button type="button" class="preset-btn" data-temp-c="120">120°C</button>
+            </nav>
+        </header>
+
+        <!-- Center floating glassmorphism 3-unit converter panel -->
+        <main class="converter-panel" aria-label="Temperature conversion panel">
+            <div class="panel-header">
+                <p class="panel-hint">Edit any unit to convert the others in real time</p>
+                <button type="button" id="clear-btn" class="clear-btn" title="Clear all fields" aria-label="Clear all fields">Clear</button>
+            </div>
+
+            <form id="converter-form" class="unit-grid">
+                <div class="unit-box">
+                    <label for="temp-c">Celsius</label>
+                    <div class="input-wrapper">
+                        <input
+                            type="number"
+                            id="temp-c"
+                            data-unit="c"
+                            step="any"
+                            inputmode="decimal"
+                            placeholder="0"
+                            autocomplete="off"
+                        >
+                        <span class="unit-symbol">°C</span>
+                    </div>
+                </div>
+
+                <div class="unit-box">
+                    <label for="temp-f">Fahrenheit</label>
+                    <div class="input-wrapper">
+                        <input
+                            type="number"
+                            id="temp-f"
+                            data-unit="f"
+                            step="any"
+                            inputmode="decimal"
+                            placeholder="32"
+                            autocomplete="off"
+                        >
+                        <span class="unit-symbol">°F</span>
+                    </div>
+                </div>
+
+                <div class="unit-box">
+                    <label for="temp-k">Kelvin</label>
+                    <div class="input-wrapper">
+                        <input
+                            type="number"
+                            id="temp-k"
+                            data-unit="k"
+                            step="any"
+                            inputmode="decimal"
+                            placeholder="273.15"
+                            autocomplete="off"
+                        >
+                        <span class="unit-symbol">K</span>
+                    </div>
+                </div>
+            </form>
+
+            <div class="error hidden" id="error-box" role="alert"></div>
+        </main>
+
+        <!-- Bottom floating environmental condition strip -->
+        <footer class="env-status">
+            <div class="status-text">
+                <div class="status-header">
+                    <span class="status-badge" id="env-label">Comfortable</span>
+                    <span class="status-range" id="env-range">12°C to 25°C</span>
+                </div>
+                <p class="status-desc" id="env-desc">
+                    Clear glass looks into a warm, balanced living room bathed in calm interior light.
+                </p>
+            </div>
+
+            <div class="spectrum-wrap" aria-hidden="true">
+                <div class="spectrum-track">
+                    <span class="spectrum-marker"></span>
+                </div>
+                <div class="spectrum-ticks">
+                    <span>−273°C</span>
+                    <span>0°C</span>
+                    <span>20°C</span>
+                    <span>60°C</span>
+                    <span>120°C+</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

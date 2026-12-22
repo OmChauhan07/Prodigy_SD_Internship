@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cipher Wheel — 8-Bit Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page">
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div>
+          <div class="eyebrow-row">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <p class="eyebrow">Task-02 · Interactive Puzzle</p>
+          </div>
+          <h1>Cipher Wheel</h1>
+        </div>
+        <span class="status-pill" id="statusPill">Easy · 1–100</span>
+      </header>
+
+      <!-- Stats Bar -->
+      <section class="stats-grid" aria-label="Game statistics">
+        <div class="stat-card">
+          <p class="stat-label">Difficulty</p>
+          <p class="stat-value accent-amber" id="statDifficulty">Easy</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Start Range</p>
+          <p class="stat-value" id="statRange">1–100</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Attempts Left</p>
+          <p class="stat-value accent-cyan" id="statAttempts">
+            6 <span class="stat-muted">/ 6</span>
+          </p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Best Score</p>
+          <p class="stat-value accent-green" id="statBest">
+            <span class="stat-muted">—</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Main Arena -->
+      <main class="main-grid">
+        <section class="arena-card">
+          <!-- Difficulty Settings -->
+          <div class="settings-panel" aria-label="Game settings">
+            <div class="panel-header">
+              <h2>Difficulty</h2>
+              <button type="button" class="btn-ghost" id="newRoundBtn">
+                New Round
+              </button>
+            </div>
+
+            <div class="level-grid" role="group" aria-label="Select difficulty level">
+              <button
+                type="button"
+                class="level-btn active"
+                data-level="easy"
+                aria-pressed="true"
+              >
+                <span class="level-name">Easy</span>
+                <span class="level-range">1–100</span>
+                <span class="level-tries">6 tries</span>
+              </button>
+              <button
+                type="button"
+                class="level-btn"
+                data-level="medium"
+                aria-pressed="false"
+              >
+                <span class="level-name">Medium</span>
+                <span class="level-range">1–1,000</span>
+                <span class="level-tries">9 tries</span>
+              </button>
+              <button
+                type="button"
+                class="level-btn"
+                data-level="hard"
+                aria-pressed="false"
+              >
+                <span class="level-name">Hard</span>
+                <span class="level-range">1–10,000</span>
+                <span class="level-tries">13 tries</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Spinning Number Wheel -->
+          <div class="wheel-section">
+            <div class="wheel-wrap">
+              <div class="win-ring" id="winRing" hidden aria-hidden="true"></div>
+
+              <!-- Fixed Top Pointer -->
+              <div class="wheel-pointer" id="wheelPointer" aria-hidden="true">
+                <svg width="32" height="34" viewBox="0 0 32 34">
+                  <path
+                    id="pointerPath"
+                    d="M16 32L3 6C2.2 4.3 3.4 2.5 5.3 2.5H26.7C28.6 2.5 29.8 4.3 29 6L16 32Z"
+                    fill="#38bdf8"
+                    stroke="#141923"
+                    stroke-width="2"
+                  />
+                  <circle cx="16" cy="10" r="3" fill="#141923" />
+                </svg>
+              </div>
+
+              <!-- Dynamic SVG Wheel -->
+              <svg
+                id="wheelSvg"
+                viewBox="0 0 440 440"
+                class="wheel-svg"
+                role="img"
+                aria-label="Spinning number wheel from 1 to 100."
+              >
+                <defs>
+                  <linearGradient id="activeRangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#d97706" />
+                    <stop offset="50%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#fbbf24" />
+                  </linearGradient>
+                  <linearGradient id="winRangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#16a34a" />
+                    <stop offset="100%" stop-color="#4ade80" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Static outer bezel -->
+                <circle
+                  cx="220"
+                  cy="220"
+                  r="211"
+                  fill="none"
+                  stroke="#364259"
+                  stroke-width="3"
+                />
+
+                <!-- Rotating wheel group -->
+                <g id="wheelRotor" class="wheel-rotor"></g>
+              </svg>
+
+              <!-- Stationary Center Hub -->
+              <div class="wheel-hub" id="wheelHub">
+                <span class="hub-label" id="hubLabel">Ready</span>
+                <span class="hub-number" id="hubNumber">—</span>
+                <span class="hub-range" id="hubRange">1–100</span>
+                <span class="hub-percent" id="hubPercent">100% left</span>
+              </div>
+            </div>
+
+            <!-- Compact Legend -->
+            <div class="wheel-legend">
+              <span class="legend-item">
+                <span class="legend-dot dot-possible"></span>Possible
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot dot-eliminated"></span>Eliminated
+              </span>
+              <span class="legend-item">
+                <span class="legend-dot dot-latest"></span>Latest Guess
+              </span>
+              <span class="legend-item" id="legendSecret" hidden>
+                <span class="legend-dot dot-secret"></span>Secret
+              </span>
+            </div>
+          </div>
+
+          <!-- Input & Feedback -->
+          <div class="controls-wrap">
+            <form class="guess-form" id="guessForm" novalidate>
+              <label for="guessInput" class="sr-only">Enter your guess</label>
+              <input
+                type="number"
+                id="guessInput"
+                inputmode="numeric"
+                step="1"
+                min="1"
+                max="100"
+                placeholder="Guess 1 – 100"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-primary" id="guessBtn">
+                Spin / Guess
+              </button>
+            </form>
+            <p class="validation-error" id="validationError" role="alert" hidden></p>
+
+            <div class="feedback-bar idle" id="feedbackBar" role="status" aria-live="polite">
+              <span class="feedback-icon" id="feedbackIcon" aria-hidden="true"></span>
+              <span id="feedbackText">Enter a number between 1 and 100 to spin the wheel.</span>
+            </div>
+
+            <div class="inline-restart" id="inlineRestart" hidden>
+              <button type="button" class="btn-primary" id="inlineRestartBtn">
+                Play Again
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right-side Guess History -->
+        <aside class="history-card" aria-label="Guess history">
+          <div class="panel-header">
+            <h2>Guess History</h2>
+            <span class="count-badge" id="historyCount">0</span>
+          </div>
+
+          <div class="remaining-card">
+            <p class="remaining-label" id="remainingLabel">Remaining Range</p>
+            <p class="remaining-value" id="remainingValue">1 – 100</p>
+          </div>
+
+          <div class="history-empty" id="historyEmpty">
+            <p class="empty-title">No guesses yet.</p>
+            <p class="empty-sub">Your attempts will appear here, newest first.</p>
+          </div>
+
+          <ul class="history-list" id="historyList" hidden></ul>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div
+    class="modal-backdrop"
+    id="resultModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    hidden
+  >
+    <div class="modal-card" id="modalCard">
+      <div class="modal-icon" id="modalIcon" aria-hidden="true"></div>
+      <h2 id="modalTitle">You cracked the code!</h2>
+      <p class="modal-sub" id="modalSub"></p>
+
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <p class="stat-label">Secret Number</p>
+          <p class="modal-stat-value" id="modalSecret">—</p>
+        </div>
+        <div class="modal-stat">
+          <p class="stat-label" id="modalSecondaryLabel">Best Score</p>
+          <p class="modal-stat-value accent-amber" id="modalSecondaryValue">—</p>
+        </div>
+      </div>
+
+      <p class="new-best-badge" id="newBestBadge" hidden></p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-primary" id="modalPlayAgainBtn">
+          Play Again
+        </button>
+        <button type="button" class="btn-modal-secondary" id="modalCloseBtn">
+          Inspect Wheel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

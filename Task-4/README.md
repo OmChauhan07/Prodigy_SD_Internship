@@ -22,6 +22,7 @@
 - **Fast Backtracking Engine:** Uses row/column/box **bitmask constraints** combined with the **Minimum Remaining Values (MRV)** heuristic across 6×6, 9×9, and 12×12 boards.
 - **Full Validation & Conflict Highlighting:** Detects duplicate values across rows, columns, and subgrids and highlights conflicting cells on the board.
 - **Interactive Grid & Number Pad:** Supports arrow-key navigation, keyboard input (`1–6`, `1–9`, and two-digit `10–12` on Expert), `Backspace/Delete/0` erase, peer/same-digit highlighting, and a dynamic on-screen number pad.
+- **Pastel Theme & Clear Grid Borders:** Styled with the [`#F5F687` · `#FCFDD8` · `#E2BEBE` · `#B96B9F`](https://colorhunt.co/palette/f5f687fcfdd8e2bebeb96b9f) palette (butter yellow, cream, blush pink, berry plum), crisp white inner cell borders inside highlighted pink peer/same-value areas, and thick plum subgrid borders.
 - **Single-Cell Hint & Live Metrics:** Reveals one valid cell via `/api/hint`, and reports matrix size, subgrid shape, clues, blanks left, solver-filled cells, and solve time (`ms`).
 
 ## Project Structure
@@ -29,7 +30,7 @@
 ```text
 Task-4/
 ├── backend/
-│   ├── solver.py            # Bitmask + MRV backtracking solver & preset puzzles
+│   ├── solver.py            # Generalized 6×6 / 9×9 / 12×12 generator & bitmask MRV solver
 │   ├── main.py              # FastAPI app, API routes, CORS & SPA serving
 │   ├── requirements.txt     # Backend Python dependencies
 │   └── test_main.py         # Pytest suite
@@ -53,9 +54,12 @@ Interactive Swagger docs: `http://127.0.0.1:8003/docs`
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Health check |
-| `GET` | `/api/puzzles` | Built-in preset puzzles (Easy, Medium, Hard, Expert) |
-| `POST` | `/api/validate` | Checks board validity and returns conflict coordinates |
-| `POST` | `/api/solve` | Solves a 9×9 grid and returns solution + metrics |
+| `GET` | `/api/levels` | Metadata for Easy (`6×6`), Medium (`9×9`), Hard (`9×9`), and Expert (`12×12`) |
+| `GET` | `/api/puzzles` | Generates one fresh random puzzle for each difficulty level |
+| `GET` | `/api/generate?difficulty=` | Generates a new random puzzle (`easy`, `medium`, `hard`, `expert`) |
+| `POST` | `/api/generate` | Generates a new random puzzle from `{ "difficulty": "expert" }` |
+| `POST` | `/api/validate` | Validates a `6×6`, `9×9`, or `12×12` grid and returns conflict coordinates |
+| `POST` | `/api/solve` | Solves a `6×6`, `9×9`, or `12×12` grid and returns solution + metrics |
 | `POST` | `/api/hint` | Returns one valid empty-cell hint |
 
 ## System Requirements

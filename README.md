@@ -12,13 +12,13 @@ Every task folder is structured as its own independent project sharing a single 
 
 ## Projects Overview
 
-| Task | Project | Database / Storage | Backend Port | Vite Dev Port | Launcher |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| [Task-1](Task-1/README.md) | **Temperature Converter** — Dynamic 7-state environmental window | None (stateless) | `8000` | `5173` | `Task-1\start_temp_calc.bat` |
-| [Task-2](Task-2/README.md) | **Cipher Wheel** — 8-bit number guessing game | In-memory sessions + `localStorage` | `8001` | `5174` | `Task-2\start_game.bat` |
-| [Task-3](Task-3/README.md) | **Contact Management System** — Full CRUD contacts app | **SQLAlchemy + SQLite** (`contacts.db`) | `8002` | `5175` | `Task-3\start_contacts.bat` |
-| [Task-4](Task-4/README.md) | **Sudoku Solver** — Bitmask + MRV backtracking solver | None (stateless) | `8003` | `5176` | `Task-4\start_sudoku.bat` |
-| [Task-5](Task-5/README.md) | **E-Commerce Web Scraper** — Product extractor & dashboard | **SQLAlchemy + SQLite** (`scraper.db`) + `products.csv` | `8004` | `5177` | `Task-5\start_scraper.bat` |
+| Task | Project | Highlights & Theme | Database / Storage | Backend Port | Vite Dev Port | Launcher |
+| :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| [Task-1](Task-1/README.md) | **Temperature Converter** | 7-state dynamic window & ambient canvas effects | None (stateless) | `8000` | `5173` | `Task-1\start_temp_calc.bat` |
+| [Task-2](Task-2/README.md) | **Cipher Wheel** | 8-bit SVG wheel game · `#F4F6FF` `#F3C623` `#EB8317` `#10375C` | In-memory sessions + `localStorage` | `8001` | `5174` | `Task-2\start_game.bat` |
+| [Task-3](Task-3/README.md) | **Contact Management System** | Full CRUD, search, sort & views · `#FEF9E1` `#E5D0AC` `#A31D1D` `#6D2323` | **SQLAlchemy + SQLite** (`contacts.db`) | `8002` | `5175` | `Task-3\start_contacts.bat` |
+| [Task-4](Task-4/README.md) | **Sudoku Solver** | Random `6×6` / `9×9` / `12×12` puzzles · `#F5F687` `#FCFDD8` `#E2BEBE` `#B96B9F` | None (stateless) | `8003` | `5176` | `Task-4\start_sudoku.bat` |
+| [Task-5](Task-5/README.md) | **Product Extractor (Web Scraper)** | Custom URL prompt + 6 example chips · `#FBEBDA` `#F8BED7` `#C092AD` `#92745B` | **SQLAlchemy + SQLite** (`scraper.db`) + `products.csv` | `8004` | `5177` | `Task-5\start_scraper.bat` |
 
 ## Repository Structure
 
@@ -39,16 +39,18 @@ Prodigy_SD_Internship/
 │   └── README.md
 ├── Task-3/                 # Contact Management System (React + FastAPI + SQLAlchemy + SQLite)
 │   ├── backend/
+│   │   └── data/           # contacts.db (auto-created, git-ignored) + legacy contacts.json
 │   ├── frontend/
 │   ├── start_contacts.bat
 │   └── README.md
-├── Task-4/                 # Sudoku Solver (React + FastAPI)
+├── Task-4/                 # Sudoku Solver (6×6 / 9×9 / 12×12 random generator + MRV solver)
 │   ├── backend/
 │   ├── frontend/
 │   ├── start_sudoku.bat
 │   └── README.md
-└── Task-5/                 # E-Commerce Web Scraper (React + FastAPI + SQLAlchemy + SQLite + CSV)
+└── Task-5/                 # E-Commerce Web Scraper (Custom URL + Examples + SQLite + CSV)
     ├── backend/
+    │   └── data/           # products.csv + scraper.db (auto-created, git-ignored)
     ├── frontend/
     ├── start_scraper.bat
     └── README.md
@@ -121,6 +123,8 @@ Or run manually from the repo root:
 ```
 
 ### 4. Run all backend tests
+
+All 5 test suites (`21` tests total across Task-1 through Task-5) run using the root `.venv`:
 
 ```powershell
 foreach ($t in @("Task-1","Task-2","Task-3","Task-4","Task-5")) {

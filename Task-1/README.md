@@ -1,64 +1,101 @@
-# Task-1: Temperature Converter — Dynamic Environmental Window
+# Task-01: Temperature Converter — Dynamic Environmental Window
 
-A lightweight, zero-dependency Temperature Converter where a locked living-room window composition smoothly transitions across **7 temperature-driven weather states**, from thick freezing frost and icicles to blazing molten glass.
+**Internship:** Prodigy InfoTech — Software Development Internship  
+**Stack:** ReactJS (Vite) frontend · Python FastAPI backend (no database required)
+
+## Task Description
+
+> Build a program that converts temperatures between Celsius, Fahrenheit, and Kelvin scales. Prompt the user to input a temperature value and its unit of measurement, then convert and display the equivalent values in the other two units.
 
 ## Features
 
-### Temperature Converter
-* **Three Fixed Unit Boxes** side by side for **Celsius (°C)**, **Fahrenheit (°F)**, and **Kelvin (K)**—edit any box to convert the other two instantly as you type.
-* Accurate C/F/K conversion formulas supporting decimals and negative temperatures.
-* Minimal **Clear** button to reset all three fields at once.
-* Quick-jump temperature presets in the top bar (`−100°C`, `−15°C`, `5°C`, `20°C`, `32°C`, `48°C`, `120°C`).
-* Blocks physically impossible temperatures below absolute zero (`−273.15°C` / `−459.67°F` / `0 K`, with floating-point tolerance so `−459.67°F` is accepted).
-* Runs 100% client-side with zero external dependencies or backend API calls.
-
-### Dynamic Environmental Background (7 States)
-All four living-room window reference images (`clear.jpg`, `cold.jpg`, `ice.jpg`, `heat.jpg`) share the exact same camera angle, window mullions, furniture, and room layout, smoothly cross-faded via continuous keyframe interpolation in both directions:
-
-| State | Range | Visual Atmosphere |
-| :--- | :--- | :--- |
-| **Extreme Freezing** | `−273°C to −30°C` | Thick frost, intricate ice crystals, icicles, progressive corner frost growth & drifting snow |
-| **Freezing Cold** | `−30°C to 0°C` | Gradually forming frost, snowy exterior, cool blue lighting |
-| **Cold** | `0°C to 12°C` | Water condensation beads, sliding droplets with wet trails, soft edge fog, muted blue-grey light |
-| **Comfortable** | `12°C to 25°C` | Clear glass, warm calm interior lighting, balanced neutral palette |
-| **Warm** | `25°C to 38°C` | Slight haze, golden-orange sunlight glow |
-| **Extreme Heat** | `38°C to 60°C` | Intense orange sunlight, subtle SVG heat-wave displacement, rising embers |
-| **Apocalyptic Heat** | `60°C and above` | Molten-glass window appearance, warping reflections, strong heat haze, dense embers |
-
-> *Note:* Visual state ranges are artistic design categories rather than literal material melting points.
-
-### Engineering & Design Highlights
-* **Clean Modular Structure:** Pure conversion math in `conversion.js`, 7-state mapping and ambient animation engine in `environment.js`, and UI bindings in `script.js`.
-* **CSS Variables & Smooth Transitions:** Opacities, color grading filters, tint, fog, haze, accent color, and the bottom spectrum marker are driven through CSS custom properties.
-* **Performance & Accessibility:** Pauses `requestAnimationFrame` automatically when idle (Comfortable range), respects `prefers-reduced-motion`, and applies SVG heat displacement strictly to the molten background layer so typography stays sharp.
-* **Responsive Glassmorphism UI:** Floating semi-transparent dark panels keep the living-room scene visible across desktop and mobile viewports.
+- **Real-Time 3-Unit Conversion:** Edit Celsius (`°C`), Fahrenheit (`°F`), or Kelvin (`K`) to convert the other two via the FastAPI `/api/convert` endpoint.
+- **Physical Validation:** Blocks impossible values below absolute zero (`−273.15°C` / `−459.67°F` / `0 K`) with floating-point tolerance.
+- **Quick-Jump Presets:** One-click buttons (`−100°C`, `−15°C`, `5°C`, `20°C`, `32°C`, `48°C`, `120°C`).
+- **7 Dynamic Environmental States:** Pixel-matched living-room window layers smoothly interpolate across *Extreme Freezing*, *Freezing Cold*, *Cold*, *Comfortable*, *Warm*, *Extreme Heat*, and *Apocalyptic Heat*, complete with frost growth, falling snow, sliding condensation droplets, rising embers, and SVG heat-wave distortion.
+- **Accessibility & Performance:** Honors `prefers-reduced-motion` and pauses animation loops when idle.
 
 ## Project Structure
-* `index.html` — Locked scene layers, SVG heat-warp filter, top presets, 3-box converter panel, and bottom status bar
-* `style.css` — Glassmorphism theme, transitions, responsive layout, and spectrum bar
-* `conversion.js` — Pure C/F/K conversion helpers, formatting, and absolute-zero validation
-* `environment.js` — 7-state mapping, continuous keyframe interpolator, and ambient canvas effects
-* `script.js` — UI event handlers syncing the three unit boxes, presets, and environment engine
-* `assets/` — Pixel-matched living-room window images (`clear.jpg`, `cold.jpg`, `ice.jpg`, `heat.jpg`)
-* `server.py` / `start_temp_calc.bat` — Minimal local static file server launcher (ES modules require HTTP rather than `file://`)
+
+```text
+Task-1/
+├── backend/
+│   ├── main.py              # FastAPI app, conversion API, CORS & SPA serving
+│   ├── requirements.txt     # Backend Python dependencies
+│   └── test_main.py         # Pytest suite
+├── frontend/
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js       # Dev proxy (/api -> http://127.0.0.1:8000)
+│   ├── public/scene/        # Locked window photography (clear/cold/ice/heat.jpg)
+│   └── src/
+│       ├── api/convert.js
+│       ├── utils/environment.js
+│       ├── utils/format.js
+│       ├── App.jsx
+│       ├── index.css
+│       └── main.jsx
+├── start_temp_calc.bat      # Single-command Windows launcher
+└── README.md
+```
+
+## API Endpoints
+
+Interactive Swagger docs: `http://127.0.0.1:8000/docs`
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Health check |
+| `GET` | `/api/states` | Returns presets and the 7 environmental state definitions |
+| `POST` | `/api/convert` | Converts `{ "value": 20, "unit": "c" }` to C, F, K + state metadata |
 
 ## System Requirements
-* **Python:** Version 3.6 or higher (standard library only, no third-party packages)
-* **Web Browser:** Any modern browser (Chrome, Edge, Firefox, Safari)
-* **Operating System:** Windows, macOS, or Linux
+
+- **Python:** 3.10+ (using the shared root `.venv`)
+- **Node.js:** 18+ and npm
+- **Web Browser:** Any modern browser (Chrome, Edge, Firefox, Safari)
 
 ## How to Run
-1. Open a terminal inside the `Task-1` directory.
-2. Start the local static server (opens automatically at `http://localhost:8000`):
 
-   **On Windows (CMD / PowerShell):**
-   ```bat
-   cd Task-1
-   start_temp_calc.bat
-   ```
+### Setup (first time, from repo root)
 
-   **On macOS / Linux:**
-   ```bash
-   cd Task-1
-   python3 server.py
-   ```
+```powershell
+# Shared root virtual environment
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r Task-1\backend\requirements.txt
+
+# Frontend dependencies & production build
+npm --prefix Task-1/frontend install
+npm --prefix Task-1/frontend run build
+```
+
+### Option 1: One-Click Launcher (Windows)
+
+```bat
+Task-1\start_temp_calc.bat
+```
+
+### Option 2: Manual Production Run
+
+```powershell
+.\.venv\Scripts\python.exe Task-1\backend\main.py
+```
+
+Open `http://127.0.0.1:8000`.
+
+### Option 3: Development Mode (Hot Reload)
+
+```powershell
+# Terminal 1 — FastAPI backend (http://127.0.0.1:8000)
+.\.venv\Scripts\python.exe -m uvicorn main:app --app-dir Task-1/backend --reload --port 8000
+
+# Terminal 2 — React + Vite frontend (http://localhost:5173)
+npm --prefix Task-1/frontend run dev
+```
+
+### Run Backend Tests
+
+```powershell
+$env:PYTHONPATH = "$PWD\Task-1\backend"
+.\.venv\Scripts\python.exe -m pytest Task-1\backend\test_main.py -v
+```

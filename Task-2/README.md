@@ -10,7 +10,7 @@
 ## Features
 
 - **Interactive Spinning SVG Wheel:** Displays 100 radial ticks, interval labels, eliminated vs. possible range arcs, boundary cutoffs, previous guess markers, and secret reveal on loss.
-- **8-Bit Arcade Aesthetic:** Calm dark-slate palette with amber, sky-blue, emerald, and coral accents plus pixel typography (`Press Start 2P` + `Silkscreen`).
+- **8-Bit Arcade Aesthetic:** Styled with the [`#F4F6FF` · `#F3C623` · `#EB8317` · `#10375C`](https://colorhunt.co/palette/f4f6fff3c623eb831710375c) palette (deep navy, warm gold, amber orange, ice white) across both the UI and SVG wheel, paired with pixel typography (`Press Start 2P` + `Silkscreen`).
 - **Three Difficulty Levels:**
 
 | Difficulty | Number Range | Attempt Limit |

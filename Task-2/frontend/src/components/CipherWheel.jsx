@@ -35,7 +35,7 @@ export default function CipherWheel({
   const isGameOver = isWon || isLost;
   const hasNarrowed = possibleLow > min || possibleHigh < max;
 
-  const pointerColor = isWon ? "#4ade80" : isLost ? "#f87171" : "#38bdf8";
+  const pointerColor = isWon ? "#f3c623" : isLost ? "#eb8317" : "#f4f6ff";
   const rawAngles = rangeToAngles(possibleLow, possibleHigh, min, max);
   const visAngles = ensureMinArcSpan(rawAngles.start, rawAngles.end, isWon ? 3.6 : 2.8);
 
@@ -112,10 +112,10 @@ export default function CipherWheel({
             <path
               d="M16 32L3 6C2.2 4.3 3.4 2.5 5.3 2.5H26.7C28.6 2.5 29.8 4.3 29 6L16 32Z"
               fill={pointerColor}
-              stroke="#141923"
+              stroke="#10375c"
               strokeWidth="2"
             />
-            <circle cx="16" cy="10" r="3" fill="#141923" />
+            <circle cx="16" cy="10" r="3" fill="#10375c" />
           </svg>
         </div>
 
@@ -127,17 +127,17 @@ export default function CipherWheel({
         >
           <defs>
             <linearGradient id="activeRangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#d97706" />
-              <stop offset="50%" stopColor="#f59e0b" />
-              <stop offset="100%" stopColor="#fbbf24" />
+              <stop offset="0%" stopColor="#eb8317" />
+              <stop offset="50%" stopColor="#f3c623" />
+              <stop offset="100%" stopColor="#f4f6ff" />
             </linearGradient>
             <linearGradient id="winRangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#16a34a" />
-              <stop offset="100%" stopColor="#4ade80" />
+              <stop offset="0%" stopColor="#eb8317" />
+              <stop offset="100%" stopColor="#f3c623" />
             </linearGradient>
           </defs>
 
-          <circle cx={CX} cy={CY} r={211} fill="none" stroke="#364259" strokeWidth={3} />
+          <circle cx={CX} cy={CY} r={211} fill="none" stroke="#326a9c" strokeWidth={3} />
 
           <g
             className={`wheel-rotor ${instantReset ? "instant" : ""}`}
@@ -147,12 +147,12 @@ export default function CipherWheel({
               cx={CX}
               cy={CY}
               r={MID_BAND_R}
-              fill="#171d29"
-              stroke="#273142"
+              fill="#09223a"
+              stroke="#17456f"
               strokeWidth={OUTER_BAND_R - INNER_BAND_R}
             />
-            <circle cx={CX} cy={CY} r={INNER_BAND_R} fill="none" stroke="#364259" strokeWidth={1.6} />
-            <circle cx={CX} cy={CY} r={OUTER_BAND_R} fill="none" stroke="#364259" strokeWidth={1.6} />
+            <circle cx={CX} cy={CY} r={INNER_BAND_R} fill="none" stroke="#326a9c" strokeWidth={1.6} />
+            <circle cx={CX} cy={CY} r={OUTER_BAND_R} fill="none" stroke="#326a9c" strokeWidth={1.6} />
 
             {sectorPath && (
               <path
@@ -167,8 +167,8 @@ export default function CipherWheel({
               <path
                 d={rimPath}
                 fill="none"
-                stroke={isWon ? "#4ade80" : "#fbbf24"}
-                strokeOpacity={isWon ? 1 : 0.85}
+                stroke={isWon ? "#f3c623" : "#eb8317"}
+                strokeOpacity={isWon ? 1 : 0.9}
                 strokeWidth={isWon ? 6 : 3}
                 strokeLinecap="butt"
               />
@@ -204,12 +204,12 @@ export default function CipherWheel({
                   y2={p2.y}
                   stroke={
                     isWon && inRange
-                      ? "#4ade80"
+                      ? "#f3c623"
                       : isEliminated
-                      ? "#364259"
+                      ? "#225482"
                       : isMajor
-                      ? "#fef08a"
-                      : "#f59e0b"
+                      ? "#f4f6ff"
+                      : "#eb8317"
                   }
                   strokeOpacity={isEliminated ? 0.6 : isMajor ? 1 : 0.85}
                   strokeWidth={isMajor ? 2.6 : 1.5}
@@ -229,9 +229,9 @@ export default function CipherWheel({
                       cx={pos.x}
                       cy={pos.y}
                       r={3.4}
-                      fill={g.direction === "low" ? "#38bdf8" : "#fbbf24"}
-                      fillOpacity={0.8}
-                      stroke="#141923"
+                      fill={g.direction === "low" ? "#f4f6ff" : "#eb8317"}
+                      fillOpacity={0.85}
+                      stroke="#10375c"
                       strokeWidth={1}
                     />
                   );
@@ -250,12 +250,12 @@ export default function CipherWheel({
                   transform={`rotate(${angle} ${pos.x} ${pos.y})`}
                   fill={
                     nearSecret && isWon
-                      ? "#4ade80"
+                      ? "#f3c623"
                       : nearSecret && isLost
-                      ? "#f87171"
+                      ? "#eb8317"
                       : inRange && !isLost
-                      ? "#eef2f6"
-                      : "#566680"
+                      ? "#f4f6ff"
+                      : "#6e88b0"
                   }
                   fontSize={10.5}
                   fontWeight={inRange && !isLost ? 700 : 400}
@@ -271,7 +271,7 @@ export default function CipherWheel({
               const inner = polarToCartesian(CX, CY, INNER_BAND_R - 6, angle);
               const outer = polarToCartesian(CX, CY, OUTER_BAND_R + 10, angle);
               const dot = polarToCartesian(CX, CY, MID_BAND_R, angle);
-              const color = isWon ? "#4ade80" : "#38bdf8";
+              const color = isWon ? "#f3c623" : "#f4f6ff";
               return (
                 <g>
                   <line
@@ -283,7 +283,7 @@ export default function CipherWheel({
                     strokeWidth={4.2}
                     strokeLinecap="square"
                   />
-                  <circle cx={dot.x} cy={dot.y} r={6} fill={color} stroke="#141923" strokeWidth={2} />
+                  <circle cx={dot.x} cy={dot.y} r={6} fill={color} stroke="#10375c" strokeWidth={2} />
                 </g>
               );
             })()}
@@ -300,11 +300,11 @@ export default function CipherWheel({
                     y1={inner.y}
                     x2={outer.x}
                     y2={outer.y}
-                    stroke="#4ade80"
+                    stroke="#f3c623"
                     strokeWidth={4.6}
                     strokeLinecap="square"
                   />
-                  <circle cx={dot.x} cy={dot.y} r={7} fill="#4ade80" stroke="#141923" strokeWidth={2.5} />
+                  <circle cx={dot.x} cy={dot.y} r={7} fill="#f3c623" stroke="#10375c" strokeWidth={2.5} />
                 </g>
               );
             })()}

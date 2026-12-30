@@ -1,76 +1,108 @@
 # Task-02: Cipher Wheel — Number Guessing Game
 
-**Internship:** Prodigy InfoTech — Software Development Internship
-**Status:** Complete (Python backend + pure HTML, CSS & JavaScript frontend)
+**Internship:** Prodigy InfoTech — Software Development Internship  
+**Stack:** ReactJS (Vite) frontend · Python FastAPI backend (in-memory sessions + `localStorage` best scores)
 
 ## Task Description
 
-> Build a program that generates a random number and challenges the user to guess it. The program should prompt the user to input their guess, compare it to the generated number, and provide feedback if the guess is too high or too low. It should continue until the user correctly guesses the number and then display the number of attempts it took to win the game.
+> Build a program that generates a random number and challenges the user to guess it. Provide higher/lower feedback until the user guesses correctly, then display the number of attempts taken.
 
 ## Features
 
-- [x] **Zero-Dependency Stack:** Python standard library backend (`server.py`) + vanilla HTML, CSS, and JavaScript frontend (`index.html`, `style.css`, `wheel.js`, `script.js`). No frameworks or build tools required.
-- [x] **Interactive Spinning Number Wheel (SVG):**
-  - Displays the selected range around the circumference with 100 radial ticks and 10 interval labels.
-  - Fixed top pointer and smooth eased clockwise spin stopping directly on the guessed number.
-  - **Dynamic range visualization:** eliminated numbers dim to muted slate, the remaining possible range lights up in warm amber gold, and the latest guessed number shines in sky blue (or emerald green on match).
-  - Exact boundary cutoff lines mark the narrowed edges; losing reveals the secret number marker on the wheel.
-  - Stationary center hub shows the latest guess, remaining range, and percentage left.
-- [x] **8-Bit Arcade Style, Easy on the Eyes:**
-  - Pixel fonts (**Press Start 2P** + **Silkscreen**) with crisp `monospace` fallbacks.
-  - Calm dark-slate palette with warm amber gold, steel/sky blue, emerald green, and soft coral red accents (no harsh neon glare).
-  - Viewport-fitted responsive layout (`100dvh` on desktop/laptop with internal scrolling for guess history).
-- [x] **Three Difficulty Levels:**
+- **Interactive Spinning SVG Wheel:** Displays 100 radial ticks, interval labels, eliminated vs. possible range arcs, boundary cutoffs, previous guess markers, and secret reveal on loss.
+- **8-Bit Arcade Aesthetic:** Calm dark-slate palette with amber, sky-blue, emerald, and coral accents plus pixel typography (`Press Start 2P` + `Silkscreen`).
+- **Three Difficulty Levels:**
 
-| Difficulty | Number Range | Attempts Limit |
+| Difficulty | Number Range | Attempt Limit |
 | :--- | :--- | :--- |
 | **Easy** | `1–100` | `6` attempts |
 | **Medium** | `1–1,000` | `9` attempts |
 | **Hard** | `1–10,000` | `13` attempts |
 
-- [x] **Server-Side Game Logic & Validation:**
-  - Secret number is generated and kept strictly on the Python backend until the round ends.
-  - Rejects non-integer, out-of-range, and already-eliminated guesses so every valid guess narrows the range.
-  - Prevents duplicate submissions while the wheel is spinning.
-  - Switching difficulty immediately starts a fresh round.
-- [x] **Feedback & Guess History:**
-  - Directional feedback below the wheel (*"Try a higher number."*, *"Try a lower number."*, *"You cracked the code!"*, *"Better luck next time! The secret number was X."*).
-  - Right-side history panel listing attempts newest-first with higher/lower/match badges and remaining range after each guess.
-- [x] **Best Score Persistence:** Saves the lowest attempt count per difficulty in `localStorage`.
-- [x] **Result Modal:** Celebrates winning (**Play Again**) or reveals the secret on loss (**Restart**), with an **Inspect Wheel** option.
+- **Server-Side Game Logic:** Secret number stays on the FastAPI backend; rejects non-integers, out-of-range, and already-eliminated guesses.
+- **Guess History & Best Scores:** Newest-first history panel with directional badges and persistent best score per difficulty in `localStorage`.
+- **Result Modal:** Win/loss summary with **Play Again / Restart** and **Inspect Wheel** actions.
 
 ## Project Structure
 
-* `server.py` — Lightweight Python HTTP & JSON API server (`http://localhost:8001`) managing secret generation, sessions, range narrowing, and validation
-* `index.html` — Cipher Wheel UI structure, stats bar, SVG wheel container, history panel, and result modal
-* `style.css` — Calm 8-bit arcade theme, pixel typography, responsive fit-to-screen layout, and spin/win animations
-* `wheel.js` — Pure SVG geometry math and dynamic wheel renderer (eliminated vs possible range, ticks, labels, markers)
-* `script.js` — Frontend state, backend API calls, spin animation timing, history rendering, modal logic, and `localStorage` best scores
-* `start_game.bat` — Single-command Windows launcher
+```text
+Task-2/
+├── backend/
+│   ├── main.py              # FastAPI app, session manager, API & SPA serving
+│   ├── requirements.txt     # Backend Python dependencies
+│   └── test_main.py         # Pytest suite
+├── frontend/
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js       # Dev proxy (/api -> http://127.0.0.1:8001)
+│   └── src/
+│       ├── api/game.js
+│       ├── components/CipherWheel.jsx
+│       ├── utils/wheelMath.js
+│       ├── App.jsx
+│       ├── index.css
+│       └── main.jsx
+├── start_game.bat           # Single-command Windows launcher
+└── README.md
+```
 
-## Backend API Endpoints
+## API Endpoints
 
-| Method | Endpoint | Request Body | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/new` | `{ "difficulty": "easy" }` (`easy`, `medium`, `hard`) | Starts a fresh round and returns session ID, range, and attempt limits |
-| `POST` | `/api/guess` | `{ "game_id": "...", "guess": 50 }` | Validates and checks a guess; returns narrowed range, direction, feedback, and win/loss state |
+Interactive Swagger docs: `http://127.0.0.1:8001/docs`
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/new` | Start a round with `{ "difficulty": "easy" \| "medium" \| "hard" }` |
+| `POST` | `/api/guess` | Submit `{ "game_id": "...", "guess": 50 }` for feedback & narrowed range |
 
 ## System Requirements
 
-* **Python:** Version 3.7 or higher (standard library only, no third-party packages)
-* **Web Browser:** Any modern browser (Chrome, Edge, Firefox, Safari)
+- **Python:** 3.10+ (using the shared root `.venv`)
+- **Node.js:** 18+ and npm
+- **Web Browser:** Any modern browser (Chrome, Edge, Firefox, Safari)
 
 ## How to Run
 
-**On Windows (single command / double-click):**
+### Setup (first time, from repo root)
+
+```powershell
+# Shared root virtual environment
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r Task-2\backend\requirements.txt
+
+# Frontend dependencies & production build
+npm --prefix Task-2/frontend install
+npm --prefix Task-2/frontend run build
+```
+
+### Option 1: One-Click Launcher (Windows)
+
 ```bat
 Task-2\start_game.bat
 ```
 
-**On macOS / Linux:**
-```bash
-cd Task-2
-python3 server.py
+### Option 2: Manual Production Run
+
+```powershell
+.\.venv\Scripts\python.exe Task-2\backend\main.py
 ```
 
-The game opens automatically at `http://localhost:8001`.
+Open `http://127.0.0.1:8001`.
+
+### Option 3: Development Mode (Hot Reload)
+
+```powershell
+# Terminal 1 — FastAPI backend (http://127.0.0.1:8001)
+.\.venv\Scripts\python.exe -m uvicorn main:app --app-dir Task-2/backend --reload --port 8001
+
+# Terminal 2 — React + Vite frontend (http://localhost:5174)
+npm --prefix Task-2/frontend run dev
+```
+
+### Run Backend Tests
+
+```powershell
+$env:PYTHONPATH = "$PWD\Task-2\backend"
+.\.venv\Scripts\python.exe -m pytest Task-2\backend\test_main.py -v
+```

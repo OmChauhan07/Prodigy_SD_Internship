@@ -1,33 +1,41 @@
-"""FastAPI backend for Task-04 Sudoku Solver."""
+"""FastAPI backend for Task-04 Sudoku Solver (6x6, 9x9, 12x12)."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from solver import (
-    PRESET_PUZZLES,
+    LEVEL_CONFIGS,
     find_conflicts,
+    generate_puzzle,
     is_complete_and_valid,
+    list_level_metadata,
     solve_sudoku,
     validate_grid_shape,
 )
 
 
 class GridRequest(BaseModel):
-    grid: list[list[int]] = Field(..., description="9x9 Sudoku grid (0 represents empty cell)")
+    grid: list[list[int]] = Field(
+        ..., description="6x6, 9x9, or 12x12 Sudoku grid (0 represents empty cell)"
+    )
+
+
+class GenerateRequest(BaseModel):
+    difficulty: str = Field(default="easy", description="easy | medium | hard | expert")
 
 
 app = FastAPI(
     title="Sudoku Solver API",
-    description="FastAPI backend solving 9x9 Sudoku puzzles via backtracking + MRV heuristic.",
-    version="1.0.0",
+    description="FastAPI backend generating & solving 6x6, 9x9, and 12x12 Sudoku puzzles.",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -51,29 +59,41 @@ def health_check() -> dict[str, str]:
     return {"status": "ok", "service": "task-4-sudoku-solver"}
 
 
+@app.get("/api/levels")
+def get_levels() -> dict[str, list[dict[str, Any]]]:
+    return {"levels": list_level_metadata()}
+
+
 @app.get("/api/puzzles")
 def list_puzzles() -> dict[str, list[dict[str, Any]]]:
-    puzzles = []
-    for p in PRESET_PUZZLES:
-        clues = sum(1 for row in p["grid"] for v in row if v != 0)
-        puzzles.append(
-            {
-                "id": p["id"],
-                "name": p["name"],
-                "difficulty": p["difficulty"],
-                "clues": clues,
-                "grid": p["grid"],
-            }
-        )
-    return {"puzzles": puzzles}
+    """Generate one fresh random puzzle per difficulty level."""
+    return {"puzzles": [generate_puzzle(level_id) for level_id in LEVEL_CONFIGS]}
+
+
+@app.get("/api/generate")
+def generate_puzzle_get(
+    difficulty: str = Query(default="easy", description="easy | medium | hard | expert"),
+) -> dict[str, Any]:
+    try:
+        return generate_puzzle(difficulty)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@app.post("/api/generate")
+def generate_puzzle_post(payload: GenerateRequest) -> dict[str, Any]:
+    try:
+        return generate_puzzle(payload.difficulty)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
 @app.post("/api/validate")
 def validate_board(payload: GridRequest) -> dict[str, Any]:
     try:
-        validate_grid_shape(payload.grid)
+        size, box_rows, box_cols = validate_grid_shape(payload.grid)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
 
     conflicts = find_conflicts(payload.grid)
     empty_count = sum(1 for row in payload.grid for v in row if v == 0)
@@ -81,10 +101,13 @@ def validate_board(payload: GridRequest) -> dict[str, Any]:
     return {
         "valid": len(conflicts) == 0,
         "complete": complete,
+        "size": size,
+        "box_rows": box_rows,
+        "box_cols": box_cols,
         "empty_cells": empty_count,
         "conflicts": conflicts,
         "message": (
-            "Congratulations! The Sudoku grid is complete and valid."
+            f"Congratulations! The {size}×{size} Sudoku grid is complete and valid."
             if complete
             else "No conflicts detected."
             if not conflicts
@@ -98,18 +121,10 @@ def solve_board(payload: GridRequest) -> dict[str, Any]:
     try:
         result = solve_sudoku(payload.grid)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
 
-    if not result["valid"]:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=result,
-        )
-    if not result["solvable"]:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=result,
-        )
+    if not result["valid"] or not result["solvable"]:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result)
     return result
 
 
@@ -118,17 +133,15 @@ def get_hint(payload: GridRequest) -> dict[str, Any]:
     try:
         result = solve_sudoku(payload.grid)
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
 
     if not result["valid"] or not result["solvable"] or result["solved_grid"] is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=result["message"],
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=result["message"])
 
     solved = result["solved_grid"]
-    for r in range(9):
-        for c in range(9):
+    size = len(solved)
+    for r in range(size):
+        for c in range(size):
             if payload.grid[r][c] == 0:
                 return {
                     "row": r,

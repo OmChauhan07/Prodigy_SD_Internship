@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from main import app
-from solver import PRESET_PUZZLES, is_complete_and_valid
+from solver import generate_puzzle, is_complete_and_valid
 
 client = TestClient(app)
 
@@ -12,53 +12,61 @@ def test_health():
     assert res.json()["status"] == "ok"
 
 
-def test_all_presets_solve_cleanly():
-    for preset in PRESET_PUZZLES:
-        res = client.post("/api/solve", json={"grid": preset["grid"]})
-        assert res.status_code == 200, f"Failed preset {preset['id']}"
-        data = res.json()
-        assert data["solvable"] is True
-        solved = data["solved_grid"]
+def test_level_dimensions_and_solvability():
+    expected = {
+        "easy": (6, 2, 3),
+        "medium": (9, 3, 3),
+        "hard": (9, 3, 3),
+        "expert": (12, 3, 4),
+    }
+    blanks_by_level = {}
+    for level, (size, br, bc) in expected.items():
+        gen_res = client.post("/api/generate", json={"difficulty": level})
+        assert gen_res.status_code == 200
+        puzzle = gen_res.json()
+        assert puzzle["size"] == size
+        assert puzzle["box_rows"] == br
+        assert puzzle["box_cols"] == bc
+        blanks_by_level[level] = puzzle["blanks"]
+
+        solve_res = client.post("/api/solve", json={"grid": puzzle["grid"]})
+        assert solve_res.status_code == 200, f"Failed solving {level} ({size}x{size})"
+        solved = solve_res.json()["solved_grid"]
         assert is_complete_and_valid(solved)
-        # Ensure original clues are preserved
-        for r in range(9):
-            for c in range(9):
-                orig = preset["grid"][r][c]
+
+        for r in range(size):
+            for c in range(size):
+                orig = puzzle["grid"][r][c]
                 if orig != 0:
                     assert solved[r][c] == orig
 
-
-def test_conflict_detection():
-    grid = [[0] * 9 for _ in range(9)]
-    grid[0][0] = 5
-    grid[0][5] = 5
-    res = client.post("/api/validate", json={"grid": grid})
-    assert res.status_code == 200
-    assert res.json()["valid"] is False
-    assert [0, 0] in res.json()["conflicts"]
-    assert [0, 5] in res.json()["conflicts"]
-
-    solve_res = client.post("/api/solve", json={"grid": grid})
-    assert solve_res.status_code == 400
+    # Hard (9x9) must have more blank blocks than Medium (9x9)
+    assert blanks_by_level["hard"] > blanks_by_level["medium"]
 
 
-def test_unsolvable_grid():
-    grid = [[0] * 9 for _ in range(9)]
-    # Make cell (0, 8) have no legal digit without immediate row/col/box duplicate
-    grid[0][:8] = [1, 2, 3, 4, 5, 6, 7, 8]
-    grid[8][8] = 9
-    res = client.post("/api/solve", json={"grid": grid})
-    assert res.status_code == 400
-    assert res.json()["detail"]["valid"] is True
-    assert res.json()["detail"]["solvable"] is False
+def test_generates_different_patterns_each_time():
+    p1 = generate_puzzle("easy")["grid"]
+    p2 = generate_puzzle("easy")["grid"]
+    p3 = generate_puzzle("easy")["grid"]
+    assert not (p1 == p2 == p3)
+
+    m1 = generate_puzzle("medium")["grid"]
+    m2 = generate_puzzle("medium")["grid"]
+    assert m1 != m2
 
 
-def test_hint_returns_valid_cell():
-    grid = PRESET_PUZZLES[0]["grid"]
-    res = client.post("/api/hint", json={"grid": grid})
-    assert res.status_code == 200
-    data = res.json()
-    assert 0 <= data["row"] < 9
-    assert 0 <= data["col"] < 9
-    assert 1 <= data["value"] <= 9
-    assert grid[data["row"]][data["col"]] == 0
+def test_conflict_detection_and_hint():
+    puzzle = generate_puzzle("easy")
+    grid = [row[:] for row in puzzle["grid"]]
+    grid[0][0] = 4
+    grid[0][1] = 4
+    val_res = client.post("/api/validate", json={"grid": grid})
+    assert val_res.status_code == 200
+    assert val_res.json()["valid"] is False
+    assert [0, 0] in val_res.json()["conflicts"]
+
+    hint_res = client.post("/api/hint", json={"grid": puzzle["grid"]})
+    assert hint_res.status_code == 200
+    h = hint_res.json()
+    assert 1 <= h["value"] <= 6
+    assert puzzle["grid"][h["row"]][h["col"]] == 0

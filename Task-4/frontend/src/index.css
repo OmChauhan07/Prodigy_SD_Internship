@@ -113,6 +113,12 @@ h1 {
   background: rgba(255, 255, 255, 0.06);
 }
 
+.preset-size {
+  opacity: 0.78;
+  font-weight: 500;
+  font-size: 0.72rem;
+}
+
 .preset-btn.active {
   background: var(--indigo-solid);
   color: #fff;
@@ -136,15 +142,33 @@ h1 {
 
 .board {
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   margin: 0 auto;
   aspect-ratio: 1 / 1;
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  grid-template-rows: repeat(9, 1fr);
   background: #0f172a;
   border-radius: 10px;
   overflow: hidden;
+}
+
+.board-6 {
+  max-width: 440px;
+}
+
+.board-12 {
+  max-width: 610px;
+}
+
+.cell-6 {
+  font-size: clamp(1.35rem, 3.2vw, 2rem);
+}
+
+.cell-9 {
+  font-size: clamp(1.05rem, 2.5vw, 1.55rem);
+}
+
+.cell-12 {
+  font-size: clamp(0.76rem, 1.8vw, 1.12rem);
 }
 
 .cell {
@@ -305,6 +329,16 @@ h1 {
   background: var(--indigo-hover);
 }
 
+.btn-accent {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.25);
+}
+
 .btn-secondary {
   background: var(--surface-elevated);
   border-color: var(--border);
@@ -340,6 +374,14 @@ h1 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+}
+
+.numpad-12 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.numpad-12 .erase-btn {
+  grid-column: span 4;
 }
 
 .num-btn {

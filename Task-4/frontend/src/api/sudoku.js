@@ -24,8 +24,15 @@ async function request(path, options = {}) {
   return data;
 }
 
-export function fetchPuzzles() {
-  return request("/api/puzzles");
+export function fetchLevels() {
+  return request("/api/levels");
+}
+
+export function generateSudoku(difficulty) {
+  return request("/api/generate", {
+    method: "POST",
+    body: JSON.stringify({ difficulty }),
+  });
 }
 
 export function validateSudoku(grid) {

@@ -9,11 +9,20 @@
 
 ## Features
 
-- **Fast Backtracking Engine:** Uses row/column/box **bitmask constraints** combined with the **Minimum Remaining Values (MRV)** heuristic to solve Easy through Expert puzzles in milliseconds.
-- **Full Validation & Conflict Highlighting:** Detects duplicate digits across rows, columns, and 3×3 subgrids and highlights conflicting cells directly on the board.
-- **Interactive 9×9 Grid:** Supports keyboard arrow navigation, digit keys `1–9`, `Backspace/Delete/0` erase, peer/same-digit highlighting, and an on-screen number pad.
-- **Preset Difficulty Puzzles:** Includes *Easy*, *Medium*, *Hard*, and *Expert* puzzles, plus custom manual input.
-- **Single-Cell Hint & Live Metrics:** Reveals one valid cell via `/api/hint`, and reports solve time (`ms`), recursive steps, and backtracks.
+- **Random Puzzle Every Time:** Starting a new round or switching difficulty generates a brand-new solvable pattern using symmetry-preserving Sudoku permutations.
+- **Difficulty-Scaled Matrix Sizes:**
+
+| Difficulty | Grid Size | Subgrid Box | Blank Cells |
+| :--- | :---: | :---: | :---: |
+| **Easy** | `6×6` | `2×3` | `15–18` |
+| **Medium** | `9×9` | `3×3` | `38–42` |
+| **Hard** | `9×9` | `3×3` | `52–56` (extra blanks) |
+| **Expert** | `12×12` | `3×4` | `68–76` |
+
+- **Fast Backtracking Engine:** Uses row/column/box **bitmask constraints** combined with the **Minimum Remaining Values (MRV)** heuristic across 6×6, 9×9, and 12×12 boards.
+- **Full Validation & Conflict Highlighting:** Detects duplicate values across rows, columns, and subgrids and highlights conflicting cells on the board.
+- **Interactive Grid & Number Pad:** Supports arrow-key navigation, keyboard input (`1–6`, `1–9`, and two-digit `10–12` on Expert), `Backspace/Delete/0` erase, peer/same-digit highlighting, and a dynamic on-screen number pad.
+- **Single-Cell Hint & Live Metrics:** Reveals one valid cell via `/api/hint`, and reports matrix size, subgrid shape, clues, blanks left, solver-filled cells, and solve time (`ms`).
 
 ## Project Structure
 

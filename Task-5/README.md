@@ -9,13 +9,14 @@
 
 ## Features
 
-- **Website URL Prompt on Start:** Opens with a dedicated prompt asking for the target website URL (`http://` or `https://`) alongside clickable **example default URLs** for instant testing:
-  - `https://books.toscrape.com/` (All Books)
+- **Website URL Prompt on Start:** Opens with a clean, compact prompt asking for the target website URL (`http://` or `https://`) alongside wrapped clickable **example URL pill chips** (with full URL tooltips) for instant testing:
+  - `https://books.toscrape.com/` (Books · All)
   - `https://webscraper.io/test-sites/e-commerce/static/computers/laptops` (Laptops)
-  - `https://books.toscrape.com/catalogue/category/books/travel_2/index.html` (Travel)
-  - `https://books.toscrape.com/catalogue/category/books/mystery_3/index.html` (Mystery)
-  - `https://books.toscrape.com/catalogue/category/books/science-fiction_16/index.html` (Sci-Fi)
-  - `https://quotes.toscrape.com/` (Quotes Demo)
+  - `https://books.toscrape.com/catalogue/category/books/travel_2/index.html` (Books · Travel)
+  - `https://books.toscrape.com/catalogue/category/books/mystery_3/index.html` (Books · Mystery)
+  - `https://books.toscrape.com/catalogue/category/books/science-fiction_16/index.html` (Books · Sci-Fi)
+  - `https://quotes.toscrape.com/` (Quotes · Demo)
+- **Clean Warm Theme:** Styled with the [`#FBEBDA` · `#F8BED7` · `#C092AD` · `#92745B`](https://colorhunt.co/palette/fbebdaf8bed7c092ad92745b) palette (peach cream, blossom pink, dusty mauve, cocoa brown) and collapsible URL prompt.
 - **Flexible Extraction:** Dedicated parsers for `books.toscrape.com`, `webscraper.io`, and `quotes.toscrape.com`, plus a generic JSON-LD `Product` schema and HTML product-card fallback for custom URLs (with SSRF protection blocking localhost/private IPs).
 - **SQLAlchemy + SQLite Storage:** Persists scrape runs (`scrape_runs`) and extracted items (`products`) in `backend/data/scraper.db` via SQLAlchemy ORM.
 - **Automatic CSV Export & Download:** Writes `backend/data/products.csv` on every scrape and provides instant filtered downloads via `/api/export/csv`.
@@ -39,7 +40,8 @@ Task-5/
 │   ├── requirements.txt     # Backend Python dependencies
 │   ├── test_main.py         # Pytest suite (mocked HTML + temp SQLite DB)
 │   └── data/
-│       └── products.csv     # Sample / latest exported CSV file
+│       ├── products.csv     # Sample / latest exported CSV file
+│       └── scraper.db       # Auto-created SQLite database (git-ignored)
 ├── frontend/
 │   ├── index.html
 │   ├── package.json
@@ -59,9 +61,9 @@ Interactive Swagger docs: `http://127.0.0.1:8004/docs`
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | Health check, DB engine, and target URL |
-| `GET` | `/api/categories` | Available storefront categories |
-| `POST` | `/api/scrape` | Scrape `{ "category": "all", "pages": 1 }` into SQLite + CSV |
+| `GET` | `/api/health` | Health check and SQLite/SQLAlchemy status |
+| `GET` | `/api/examples` | Returns the 6 clickable example default URLs |
+| `POST` | `/api/scrape` | Scrapes `{ "url": "https://books.toscrape.com/", "pages": 1 }` into SQLite + CSV |
 | `GET` | `/api/runs` | List scrape run history |
 | `GET` | `/api/products?search=&min_rating=&sort=&run_id=` | Query persisted products with summary metrics |
 | `GET` | `/api/export/csv` | Download filtered products as `products.csv` |
@@ -72,7 +74,7 @@ Interactive Swagger docs: `http://127.0.0.1:8004/docs`
 - **Python:** 3.10+ (using the shared root `.venv`)
 - **Node.js:** 18+ and npm
 - **Database:** SQLite (built into Python — zero external DB setup)
-- **Network:** Internet access required when running a live scrape against `books.toscrape.com`
+- **Network:** Internet access required when running a live scrape against external URLs
 - **Web Browser:** Any modern browser (Chrome, Edge, Firefox, Safari)
 
 ## How to Run

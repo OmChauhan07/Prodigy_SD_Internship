@@ -12,6 +12,7 @@
 - **Full CRUD:** Add, view, edit, and delete contacts through accessible modals with client- and server-side validation (`Pydantic` + `email-validator`).
 - **SQLAlchemy + SQLite Persistence:** Stores records in `backend/data/contacts.db` via SQLAlchemy ORM (`ContactModel`) with unique email constraints. On first creation, automatically migrates any existing `backend/data/contacts.json` records or seeds 5 sample contacts once.
 - **View Modes & Search:** Toggle between Card Grid and Table List (remembered in `localStorage`), live debounced search across name/phone/email, and sorting (`name_asc`, `name_desc`, `newest`, `oldest`).
+- **Warm Editorial Theme:** Styled with the [`#FEF9E1` · `#E5D0AC` · `#A31D1D` · `#6D2323`](https://colorhunt.co/palette/fef9e1e5d0aca31d1d6d2323) palette (warm cream, sand, crimson red, deep burgundy).
 - **Productivity Details:** One-click copy with toasts, keyboard shortcuts (`/` search, `n` new contact, `Escape` close modal), deterministic initials avatars, loading skeletons, and offline error banner.
 
 ## Project Structure
@@ -26,7 +27,9 @@ Task-3/
 │   ├── main.py              # FastAPI app, REST routes, CORS & SPA serving
 │   ├── requirements.txt     # Backend Python dependencies
 │   ├── test_main.py         # Pytest suite (isolated temp SQLite DB)
-│   └── data/                # Auto-created contacts.db lives here
+│   └── data/
+│       ├── contacts.db      # Auto-created SQLite database (git-ignored)
+│       └── contacts.json    # Legacy JSON imported once when DB is newly created
 ├── frontend/
 │   ├── index.html
 │   ├── package.json

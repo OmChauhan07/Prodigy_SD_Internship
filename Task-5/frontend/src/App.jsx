@@ -5,21 +5,28 @@ import {
   Download,
   ExternalLink,
   Globe,
+  Link2,
+  Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Star,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   buildCsvDownloadUrl,
   clearProducts,
-  fetchCategories,
+  fetchExamples,
   fetchProducts,
   fetchRuns,
   startScrape,
 } from "./api/scraper";
 
 function StarRating({ rating }) {
+  if (!rating) {
+    return <span className="rating-text">N/A</span>;
+  }
   return (
     <span className="stars" aria-label={`${rating} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
@@ -36,10 +43,11 @@ function StarRating({ rating }) {
 }
 
 export default function App() {
-  const [categories, setCategories] = useState([{ id: "all", label: "All Books" }]);
-  const [targetUrl, setTargetUrl] = useState("https://books.toscrape.com/");
-  const [category, setCategory] = useState("all");
+  const [examples, setExamples] = useState([]);
+  const [targetUrl, setTargetUrl] = useState("");
   const [pages, setPages] = useState(1);
+  // Always start on the URL prompt so the user chooses or tests a website URL first
+  const [showUrlPrompt, setShowUrlPrompt] = useState(true);
 
   const [products, setProducts] = useState([]);
   const [runs, setRuns] = useState([]);
@@ -56,7 +64,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState({
     tone: "idle",
-    message: "Choose a category and page count, then click Scrape Now.",
+    message: "Enter a website URL or choose an example below to extract product data.",
   });
 
   const loadData = useCallback(async () => {
@@ -78,10 +86,11 @@ export default function App() {
   }, [search, minRating, sort, selectedRunId]);
 
   useEffect(() => {
-    fetchCategories()
+    fetchExamples()
       .then((data) => {
-        if (data?.categories?.length) setCategories(data.categories);
-        if (data?.target_url) setTargetUrl(data.target_url);
+        if (Array.isArray(data?.examples)) {
+          setExamples(data.examples);
+        }
       })
       .catch(() => {});
   }, []);
@@ -91,13 +100,19 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [loadData]);
 
-  const handleScrape = async (event) => {
-    event.preventDefault();
+  const executeScrape = async (urlToScrape) => {
+    const trimmed = urlToScrape.trim();
+    if (!trimmed) {
+      setStatus({ tone: "error", message: "Please enter a website URL first." });
+      return;
+    }
+    setTargetUrl(trimmed);
     setScraping(true);
-    setStatus({ tone: "info", message: "Fetching and parsing live product listings…" });
+    setStatus({ tone: "info", message: `Fetching & extracting data from ${trimmed}…` });
     try {
-      const res = await startScrape({ category, pages });
-      setSelectedRunId("");
+      const res = await startScrape({ url: trimmed, pages });
+      setSelectedRunId(String(res.run.id));
+      setShowUrlPrompt(false);
       setStatus({
         tone: "success",
         message: `${res.message} Saved to SQLite and ${res.saved_csv}.`,
@@ -110,10 +125,21 @@ export default function App() {
     }
   };
 
+  const handleFormSubmit = (event) => {
+    event.preventDefault();
+    executeScrape(targetUrl);
+  };
+
+  const handleExampleClick = (example) => {
+    setTargetUrl(example.url);
+    executeScrape(example.url);
+  };
+
   const handleClear = async () => {
     try {
       const res = await clearProducts();
       setSelectedRunId("");
+      setShowUrlPrompt(true);
       setStatus({ tone: "idle", message: res.message });
       await loadData();
     } catch (err) {
@@ -137,54 +163,17 @@ export default function App() {
             </div>
           </div>
 
-          <a
-            href={targetUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="source-pill"
-          >
-            <Database size={13} />
-            <span>books.toscrape.com</span>
-            <ExternalLink size={12} />
-          </a>
-        </header>
-
-        <form className="scrape-bar" onSubmit={handleScrape}>
-          <div className="control-group">
-            <label htmlFor="categorySelect">Category</label>
-            <select
-              id="categorySelect"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            >
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="control-group small">
-            <label htmlFor="pagesInput">Pages (1–5)</label>
-            <select
-              id="pagesInput"
-              value={pages}
-              onChange={(event) => setPages(Number(event.target.value))}
-            >
-              {[1, 2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>
-                  {n} {n === 1 ? "page" : "pages"}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="bar-actions">
-            <button type="submit" className="btn btn-primary" disabled={scraping}>
-              <RefreshCw size={15} className={scraping ? "spin" : ""} />
-              {scraping ? "Scraping…" : "Scrape Now"}
-            </button>
+          <div className="header-actions">
+            {!showUrlPrompt && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setShowUrlPrompt(true)}
+              >
+                <Plus size={15} />
+                New Website URL
+              </button>
+            )}
             <a
               href={csvUrl}
               className={`btn btn-secondary ${products.length === 0 ? "disabled-link" : ""}`}
@@ -196,18 +185,91 @@ export default function App() {
               <Download size={15} />
               Export CSV
             </a>
-            <button
-              type="button"
-              className="btn btn-danger-ghost"
-              disabled={totalAll === 0 || scraping}
-              onClick={handleClear}
-              title="Clear stored database records"
-            >
-              <Trash2 size={15} />
-              Clear
-            </button>
           </div>
-        </form>
+        </header>
+
+        {showUrlPrompt && (
+          <section className="prompt-card" aria-label="Website URL prompt">
+            <div className="prompt-head">
+              <div>
+                <h2 className="prompt-title">
+                  <Link2 size={18} />
+                  Enter a Website URL to Extract
+                </h2>
+                <p className="prompt-sub">
+                  Paste any product listing page (<code>https://...</code>) or click one of the
+                  example default URLs below to test immediately.
+                </p>
+              </div>
+              {totalAll > 0 && (
+                <button
+                  type="button"
+                  className="close-prompt-btn"
+                  onClick={() => setShowUrlPrompt(false)}
+                  aria-label="Hide URL prompt"
+                  title="Hide URL prompt"
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+
+            <form className="url-form" onSubmit={handleFormSubmit}>
+              <div className="url-input-wrap">
+                <Globe size={16} className="url-icon" aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder="https://books.toscrape.com/ or any e-commerce listing URL"
+                  value={targetUrl}
+                  onChange={(event) => setTargetUrl(event.target.value)}
+                  disabled={scraping}
+                  autoFocus
+                />
+              </div>
+
+              <select
+                className="pages-select"
+                value={pages}
+                onChange={(event) => setPages(Number(event.target.value))}
+                disabled={scraping}
+                aria-label="Pages to scrape"
+              >
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <option key={n} value={n}>
+                    {n} {n === 1 ? "page" : "pages"}
+                  </option>
+                ))}
+              </select>
+
+              <button type="submit" className="btn btn-primary" disabled={scraping}>
+                <RefreshCw size={15} className={scraping ? "spin" : ""} />
+                {scraping ? "Extracting…" : "Extract Data"}
+              </button>
+            </form>
+
+            <div className="examples-section">
+              <p className="examples-label">
+                <Sparkles size={13} />
+                Example Default URLs (click to test)
+              </p>
+              <div className="examples-grid">
+                {examples.map((ex) => (
+                  <button
+                    key={ex.id}
+                    type="button"
+                    className={`example-card ${targetUrl === ex.url ? "active" : ""}`}
+                    disabled={scraping}
+                    onClick={() => handleExampleClick(ex)}
+                  >
+                    <span className="example-name">{ex.label}</span>
+                    <span className="example-desc">{ex.description}</span>
+                    <span className="example-url">{ex.url}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         <div className={`status-bar ${status.tone}`} role="status" aria-live="polite">
           <span>{status.message}</span>
@@ -215,13 +277,13 @@ export default function App() {
 
         <section className="stats-grid" aria-label="Scraper metrics">
           <div className="stat-card">
-            <span className="stat-label">Products Shown</span>
+            <span className="stat-label">Items Shown</span>
             <span className="stat-val">{products.length}</span>
             <span className="stat-sub">{totalAll} total in SQLite</span>
           </div>
           <div className="stat-card">
             <span className="stat-label">Average Price</span>
-            <span className="stat-val accent-teal">£{avgPrice.toFixed(2)}</span>
+            <span className="stat-val accent-teal">{avgPrice.toFixed(2)}</span>
             <span className="stat-sub">Across filtered items</span>
           </div>
           <div className="stat-card">
@@ -230,9 +292,11 @@ export default function App() {
             <span className="stat-sub">Star rating mean</span>
           </div>
           <div className="stat-card">
-            <span className="stat-label">Scrape Runs</span>
+            <span className="stat-label">Saved Runs</span>
             <span className="stat-val accent-indigo">{runs.length}</span>
-            <span className="stat-sub">Saved to products.csv</span>
+            <span className="stat-sub">
+              <Database size={11} /> scraper.db + products.csv
+            </span>
           </div>
         </section>
 
@@ -241,7 +305,7 @@ export default function App() {
             <Search size={15} className="search-icon" aria-hidden="true" />
             <input
               type="text"
-              placeholder="Search book title, category, or price…"
+              placeholder="Search extracted name, category, or price…"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -288,6 +352,17 @@ export default function App() {
                 ))}
               </select>
             )}
+
+            <button
+              type="button"
+              className="btn btn-danger-ghost"
+              disabled={totalAll === 0 || scraping}
+              onClick={handleClear}
+              title="Clear stored database records"
+            >
+              <Trash2 size={15} />
+              Clear
+            </button>
           </div>
         </section>
 
@@ -296,10 +371,9 @@ export default function App() {
             <div className="empty-state">Loading products from SQLite…</div>
           ) : products.length === 0 ? (
             <div className="empty-state">
-              <p className="empty-title">No products yet</p>
+              <p className="empty-title">No extracted items match</p>
               <p className="empty-sub">
-                Click <strong>Scrape Now</strong> to extract book names, prices, and ratings from{" "}
-                <code>books.toscrape.com</code> into SQLite and <code>products.csv</code>.
+                Enter a website URL above or click one of the example default URLs to begin.
               </p>
             </div>
           ) : (
@@ -311,7 +385,7 @@ export default function App() {
                     <th>Price</th>
                     <th>Rating</th>
                     <th>Category</th>
-                    <th>Availability</th>
+                    <th>Availability / Info</th>
                     <th className="align-right">Link</th>
                   </tr>
                 </thead>
@@ -337,7 +411,7 @@ export default function App() {
                           target="_blank"
                           rel="noreferrer"
                           className="ext-link"
-                          title="Open product page"
+                          title="Open item page"
                         >
                           View <ExternalLink size={12} />
                         </a>

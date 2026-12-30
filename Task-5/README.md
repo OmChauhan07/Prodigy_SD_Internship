@@ -9,11 +9,17 @@
 
 ## Features
 
-- **Live E-Commerce Scraping:** Extracts product **name**, **price**, **rating** (`1–5`), **availability**, **category**, and **product URL** from [`https://books.toscrape.com/`](https://books.toscrape.com/) (a dedicated public scraping sandbox) using `httpx` and `BeautifulSoup`.
-- **Category & Multi-Page Support:** Choose from 10 storefront categories and scrape `1–5` pages per run.
-- **SQLAlchemy + SQLite Storage:** Persists scrape runs (`scrape_runs`) and extracted products (`products`) in `backend/data/scraper.db` via SQLAlchemy ORM.
+- **Website URL Prompt on Start:** Opens with a dedicated prompt asking for the target website URL (`http://` or `https://`) alongside clickable **example default URLs** for instant testing:
+  - `https://books.toscrape.com/` (All Books)
+  - `https://webscraper.io/test-sites/e-commerce/static/computers/laptops` (Laptops)
+  - `https://books.toscrape.com/catalogue/category/books/travel_2/index.html` (Travel)
+  - `https://books.toscrape.com/catalogue/category/books/mystery_3/index.html` (Mystery)
+  - `https://books.toscrape.com/catalogue/category/books/science-fiction_16/index.html` (Sci-Fi)
+  - `https://quotes.toscrape.com/` (Quotes Demo)
+- **Flexible Extraction:** Dedicated parsers for `books.toscrape.com`, `webscraper.io`, and `quotes.toscrape.com`, plus a generic JSON-LD `Product` schema and HTML product-card fallback for custom URLs (with SSRF protection blocking localhost/private IPs).
+- **SQLAlchemy + SQLite Storage:** Persists scrape runs (`scrape_runs`) and extracted items (`products`) in `backend/data/scraper.db` via SQLAlchemy ORM.
 - **Automatic CSV Export & Download:** Writes `backend/data/products.csv` on every scrape and provides instant filtered downloads via `/api/export/csv`.
-- **Interactive Dashboard:** Displays live KPI cards (total items, average price, average rating, scrape runs), search, minimum star-rating filter, run filter, and sorting.
+- **Interactive Dashboard:** Displays live KPI cards (items shown, average price, average rating, saved runs), search, minimum star-rating filter, run filter, and sorting.
 
 ## Output Format (`backend/data/products.csv`)
 

@@ -17,8 +17,8 @@ async function request(path, options = {}) {
   return data;
 }
 
-export function fetchCategories() {
-  return request("/api/categories");
+export function fetchExamples() {
+  return request("/api/examples");
 }
 
 export function fetchRuns() {
@@ -34,10 +34,10 @@ export function fetchProducts({ search = "", minRating = 0, sort = "newest", run
   return request(`/api/products?${params.toString()}`);
 }
 
-export function startScrape({ category, pages }) {
+export function startScrape({ url, pages }) {
   return request("/api/scrape", {
     method: "POST",
-    body: JSON.stringify({ category, pages: Number(pages) }),
+    body: JSON.stringify({ url, pages: Number(pages) }),
   });
 }
 

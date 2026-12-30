@@ -1,4 +1,4 @@
-"""FastAPI backend for Task-05 Web Scraper (SQLAlchemy + SQLite + CSV export)."""
+"""FastAPI backend for Task-05 Web Scraper (Custom URL + Examples + SQLAlchemy + CSV)."""
 
 from __future__ import annotations
 
@@ -17,12 +17,10 @@ from sqlalchemy.orm import Session
 from database import CSV_FILE, DB_FILE, get_db, init_db
 from models import ProductModel, ScrapeRunModel
 from scraper import (
-    BASE_URL,
-    CATEGORIES,
-    CATEGORY_LOOKUP,
+    DEFAULT_URLS,
     products_to_csv_string,
     save_csv_file,
-    scrape_books,
+    scrape_url,
     utc_now_iso,
 )
 
@@ -32,14 +30,14 @@ SortOption = Literal["name_asc", "price_asc", "price_desc", "rating_desc", "newe
 
 
 class ScrapeRequest(BaseModel):
-    category: str = Field(default="all", description="Category ID from /api/categories")
-    pages: int = Field(default=1, ge=1, le=5, description="Number of pages to scrape (1–5)")
+    url: str = Field(..., description="Website URL to scrape (http:// or https://)")
+    pages: int = Field(default=1, ge=1, le=5, description="Max pages to follow (1–5)")
 
 
 app = FastAPI(
     title="E-Commerce Web Scraper API",
-    description="Extracts product names, prices, and ratings from books.toscrape.com into SQLite and CSV.",
-    version="1.0.0",
+    description="Extracts product names, prices, and ratings from any supported website URL into SQLite and CSV.",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -129,33 +127,34 @@ def health_check() -> dict[str, str]:
         "service": "task-5-web-scraper",
         "storage": DB_FILE.name,
         "engine": "SQLite (SQLAlchemy)",
-        "target": BASE_URL,
     }
 
 
-@app.get("/api/categories")
-def list_categories() -> dict[str, Any]:
-    return {
-        "target_url": BASE_URL,
-        "categories": [{"id": c["id"], "label": c["label"]} for c in CATEGORIES],
-    }
+@app.get("/api/examples")
+def list_examples() -> dict[str, Any]:
+    return {"examples": DEFAULT_URLS}
 
 
 @app.post("/api/scrape", status_code=status.HTTP_201_CREATED)
 def run_scrape(payload: ScrapeRequest, db: Session = Depends(get_db)) -> dict[str, Any]:
-    if payload.category not in CATEGORY_LOOKUP:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid category selected.",
-        )
-
     try:
-        scraped = scrape_books(category_id=payload.category, max_pages=payload.pages)
+        scraped = scrape_url(target_url=payload.url, max_pages=payload.pages)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Failed to fetch from books.toscrape.com: {exc}",
+            detail=f"Could not fetch '{payload.url}': {exc}",
         ) from exc
+
+    if not scraped["products"]:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=(
+                "No recognizable product listings were found at that URL. "
+                "Try one of the example URLs or a page containing product cards with prices."
+            ),
+        )
 
     run = ScrapeRunModel(
         source_url=scraped["source_url"],
@@ -179,8 +178,8 @@ def run_scrape(payload: ScrapeRequest, db: Session = Depends(get_db)) -> dict[st
         "run": _serialize_run(run),
         "saved_csv": str(CSV_FILE.name),
         "message": (
-            f"Scraped {len(scraped['products'])} products from "
-            f"{scraped['pages_scraped']} page(s) of {scraped['category']}."
+            f"Extracted {len(scraped['products'])} items from "
+            f"{scraped['pages_scraped']} page(s) of {scraped['source_url']}."
         ),
     }
 

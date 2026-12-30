@@ -186,6 +186,16 @@ h1 {
   font-size: clamp(0.76rem, 1.8vw, 1.12rem);
 }
 
+.cell.peer {
+  background: rgba(226, 190, 190, 0.42);
+  border-color: rgba(255, 255, 255, 0.92);
+}
+
+.cell.same-val {
+  background: rgba(185, 107, 159, 0.24);
+  border-color: rgba(255, 255, 255, 0.92);
+}
+
 .cell.border-t-strong {
   border-top: 2.5px solid var(--plum);
 }
@@ -200,14 +210,6 @@ h1 {
 
 .cell.border-r-strong {
   border-right: 2.5px solid var(--plum);
-}
-
-.cell.peer {
-  background: rgba(226, 190, 190, 0.34);
-}
-
-.cell.same-val {
-  background: rgba(185, 107, 159, 0.22);
 }
 
 .cell.selected {
